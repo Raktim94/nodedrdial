@@ -5,7 +5,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
 import * as Twilio from 'twilio';
-import { AccessToken } from 'twilio/lib/jwt/AccessToken';
+import AccessToken = require('twilio/lib/jwt/AccessToken');
 import VoiceGrant = AccessToken.VoiceGrant;
 import { TwilioCredential } from '../../entities/twilio-credential.entity';
 import { PhoneNumber } from '../../entities/phone-number.entity';
@@ -33,7 +33,7 @@ export class TwilioService {
 
   async getClient(organizationId: string): Promise<Twilio.Twilio> {
     if (this.clients.has(organizationId)) {
-      return this.clients.get(organizationId);
+      return this.clients.get(organizationId) as Twilio.Twilio;
     }
 
     const cred = await this.credRepo.findOne({ where: { organizationId } });
@@ -157,6 +157,7 @@ export class TwilioService {
   async syncPhoneNumbers(organizationId: string) {
     const client = await this.getClient(organizationId);
     const cred = await this.credRepo.findOne({ where: { organizationId } });
+    if (!cred) throw new NotFoundException('Twilio credentials not configured for this organization');
     const accountSid = decrypt(cred.accountSidEncrypted, this.getEncryptionKey());
 
     const incoming = await client.incomingPhoneNumbers.list({ limit: 100 });

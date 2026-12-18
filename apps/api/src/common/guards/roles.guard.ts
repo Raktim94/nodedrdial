@@ -25,8 +25,8 @@ export class RolesGuard implements CanActivate {
     const { user } = context.switchToHttp().getRequest();
     if (!user) throw new ForbiddenException('Access denied');
 
-    const userLevel = ROLE_HIERARCHY[user.role] ?? 0;
-    const hasRole = requiredRoles.some((role) => userLevel >= ROLE_HIERARCHY[role]);
+    const userLevel = ROLE_HIERARCHY[user.role as UserRole] ?? 0;
+    const hasRole = requiredRoles.some((role) => userLevel >= ROLE_HIERARCHY[role as UserRole]);
 
     if (!hasRole) throw new ForbiddenException(`Requires one of: ${requiredRoles.join(', ')}`);
     return true;

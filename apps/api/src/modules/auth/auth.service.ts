@@ -100,7 +100,7 @@ export class AuthService {
   }
 
   async logout(userId: string) {
-    await this.userRepo.update(userId, { refreshToken: null });
+    await this.userRepo.update(userId, { refreshToken: () => 'NULL' });
     return { message: 'Logged out' };
   }
 
@@ -128,9 +128,9 @@ export class AuthService {
     const password = await argon2.hash(dto.newPassword);
     await this.userRepo.update(user.id, {
       password,
-      passwordResetToken: null,
-      passwordResetExpires: null,
-      refreshToken: null,
+      passwordResetToken: () => 'NULL',
+      passwordResetExpires: () => 'NULL',
+      refreshToken: () => 'NULL',
     });
     return { message: 'Password reset successful' };
   }
@@ -140,20 +140,22 @@ export class AuthService {
       where: { id: userId },
       select: ['id', 'password'],
     });
+    if (!user) throw new NotFoundException('User not found');
     if (!await argon2.verify(user.password, dto.currentPassword)) {
       throw new BadRequestException('Current password is incorrect');
     }
     const password = await argon2.hash(dto.newPassword);
-    await this.userRepo.update(userId, { password, refreshToken: null });
+    await this.userRepo.update(userId, { password, refreshToken: () => 'NULL' });
     return { message: 'Password changed' };
   }
 
   async setup2FA(userId: string) {
     const user = await this.userRepo.findOne({ where: { id: userId } });
+    if (!user) throw new NotFoundException('User not found');
     const secret = speakeasy.generateSecret({ name: `TwilioHub (${user.email})`, length: 20 });
     await this.userRepo.update(userId, { twoFactorSecret: secret.base32 });
 
-    const qrCode = await QRCode.toDataURL(secret.otpauth_url);
+    const qrCode = await QRCode.toDataURL(secret.otpauth_url as string);
     return { secret: secret.base32, qrCode };
   }
 
@@ -162,6 +164,7 @@ export class AuthService {
       where: { id: userId },
       select: ['id', 'twoFactorSecret'],
     });
+    if (!user || !user.twoFactorSecret) throw new BadRequestException('2FA is not set up');
     const valid = speakeasy.totp.verify({
       secret: user.twoFactorSecret,
       encoding: 'base32',
@@ -178,6 +181,7 @@ export class AuthService {
       where: { id: userId },
       select: ['id', 'twoFactorSecret'],
     });
+    if (!user || !user.twoFactorSecret) throw new BadRequestException('2FA is not set up');
     const valid = speakeasy.totp.verify({
       secret: user.twoFactorSecret,
       encoding: 'base32',
@@ -185,7 +189,7 @@ export class AuthService {
       window: 2,
     });
     if (!valid) throw new BadRequestException('Invalid TOTP code');
-    await this.userRepo.update(userId, { twoFactorEnabled: false, twoFactorSecret: null });
+    await this.userRepo.update(userId, { twoFactorEnabled: false, twoFactorSecret: () => 'NULL' });
     return { message: '2FA disabled' };
   }
 
@@ -222,8 +226,8 @@ export class AuthService {
     };
   }
 
-  private async audit(userId: string, orgId: string, action: string, resource: string, ip: string) {
-    const log = this.auditRepo.create({ userId, organizationId: orgId, action, resource, ip });
+  private async audit(userId: string, orgId: string | null, action: string, resource: string, ip: string) {
+    const log = this.auditRepo.create({ userId, organizationId: orgId ?? undefined, action, resource, ip });
     await this.auditRepo.save(log);
   }
 }

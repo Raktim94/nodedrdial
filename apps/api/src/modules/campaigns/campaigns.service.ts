@@ -95,7 +95,7 @@ export class CampaignsService {
 
     for (const contact of contacts) {
       const currentCampaign = await this.campaignRepo.findOne({ where: { id: campaignId } });
-      if (currentCampaign.status === CampaignStatus.PAUSED || currentCampaign.status === CampaignStatus.CANCELLED) break;
+      if (!currentCampaign || currentCampaign.status === CampaignStatus.PAUSED || currentCampaign.status === CampaignStatus.CANCELLED) break;
       if (contact.isOptedOut) { await this.campaignRepo.increment({ id: campaignId }, 'optOutCount', 1); continue; }
 
       try {
