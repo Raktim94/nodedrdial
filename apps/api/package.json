@@ -45,7 +45,7 @@
     "axios": "^1.7.2",
     "class-validator": "^0.14.1",
     "class-transformer": "^0.5.1",
-    "multer": "^2.3.0",
+    "multer": "^2.5.0",
     "csv-parse": "^7.0.2",
     "csv-stringify": "^6.4.6",
     "reflect-metadata": "^0.2.2",
