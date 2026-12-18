@@ -3,7 +3,7 @@ FROM node:20-alpine AS builder
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm ci --ignore-scripts
+RUN rm -f package-lock.json && npm install --no-audit --no-fund --ignore-scripts
 
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1

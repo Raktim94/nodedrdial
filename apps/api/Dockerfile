@@ -8,7 +8,7 @@ COPY packages/types/package.json ./packages/types/
 COPY apps/api/package.json ./apps/api/
 
 # Single install pass with all deps (devDeps needed for TypeScript build)
-RUN npm ci --ignore-scripts
+RUN rm -f package-lock.json && npm install --no-audit --no-fund --ignore-scripts
 
 # Copy source for the packages we need to build
 COPY packages/types ./packages/types
