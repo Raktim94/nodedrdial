@@ -36,7 +36,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       });
     },
     onNotification: (data) => {
-      setUnreadNotifications((prev: number) => prev + 1);
+      setUnreadNotifications(useUIStore.getState().unreadNotifications + 1);
       qc.invalidateQueries({ queryKey: ['notifications'] });
     },
   });

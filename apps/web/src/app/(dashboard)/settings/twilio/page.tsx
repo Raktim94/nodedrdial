@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { twilioApi } from '@/lib/api';
 import { toast } from 'sonner';
-import { Phone, CheckCircle2, XCircle, RefreshCw, Eye, EyeOff, Loader2, Sync } from 'lucide-react';
+import { Phone, CheckCircle2, XCircle, RefreshCw, Eye, EyeOff, Loader2 } from 'lucide-react';
 
 export default function TwilioSettingsPage() {
   const [showToken, setShowToken] = useState(false);
@@ -57,8 +57,8 @@ export default function TwilioSettingsPage() {
         <p className="text-sm text-muted-foreground mb-5">Credentials are encrypted at rest using AES-256-GCM.</p>
 
         <div className="space-y-4">
-          <Field label="Account SID" value={creds.accountSid} onChange={(v) => setCreds((c) => ({ ...c, accountSid: v }))} placeholder="ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" />
-          <Field label="Auth Token" type={showToken ? 'text' : 'password'} value={creds.authToken} onChange={(v) => setCreds((c) => ({ ...c, authToken: v }))} placeholder="Your auth token" suffix={
+          <Field label="Account SID" value={creds.accountSid} onChange={(v: string) => setCreds((c) => ({ ...c, accountSid: v }))} placeholder="ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" />
+          <Field label="Auth Token" type={showToken ? 'text' : 'password'} value={creds.authToken} onChange={(v: string) => setCreds((c) => ({ ...c, authToken: v }))} placeholder="Your auth token" suffix={
             <button type="button" onClick={() => setShowToken(!showToken)} className="text-muted-foreground hover:text-foreground">
               {showToken ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -67,13 +67,13 @@ export default function TwilioSettingsPage() {
           <div className="pt-2 border-t border-border">
             <p className="text-xs text-muted-foreground mb-3 font-medium">For Browser Calling (optional)</p>
             <div className="space-y-3">
-              <Field label="API Key SID" value={creds.apiKey} onChange={(v) => setCreds((c) => ({ ...c, apiKey: v }))} placeholder="SKxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" />
-              <Field label="API Secret" type={showSecret ? 'text' : 'password'} value={creds.apiSecret} onChange={(v) => setCreds((c) => ({ ...c, apiSecret: v }))} placeholder="API key secret" suffix={
+              <Field label="API Key SID" value={creds.apiKey} onChange={(v: string) => setCreds((c) => ({ ...c, apiKey: v }))} placeholder="SKxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" />
+              <Field label="API Secret" type={showSecret ? 'text' : 'password'} value={creds.apiSecret} onChange={(v: string) => setCreds((c) => ({ ...c, apiSecret: v }))} placeholder="API key secret" suffix={
                 <button type="button" onClick={() => setShowSecret(!showSecret)} className="text-muted-foreground hover:text-foreground">
                   {showSecret ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               } />
-              <Field label="TwiML App SID" value={creds.twimlAppSid} onChange={(v) => setCreds((c) => ({ ...c, twimlAppSid: v }))} placeholder="APxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" />
+              <Field label="TwiML App SID" value={creds.twimlAppSid} onChange={(v: string) => setCreds((c) => ({ ...c, twimlAppSid: v }))} placeholder="APxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" />
             </div>
           </div>
         </div>
